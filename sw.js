@@ -1,5 +1,5 @@
 // Night Log offline worker. Change VERSION whenever you upload new app files.
-const VERSION = "nightlog-v73";
+const VERSION = "nightlog-v80";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-sigil-180.png", "./icon-sigil-192.png", "./icon-sigil-512.png", "./icon-sigil-maskable-512.png"];
 
 self.addEventListener("install", (e) => {
@@ -33,6 +33,17 @@ self.addEventListener("fetch", (e) => {
         })
         .catch(() => hit);
       return hit || fresh;
+    })
+  );
+});
+
+// A tap on the reality-check notification brings the app forward.
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  e.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const c of list) if ("focus" in c) return c.focus();
+      return self.clients.openWindow ? self.clients.openWindow("./") : undefined;
     })
   );
 });
