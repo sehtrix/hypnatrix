@@ -206,6 +206,7 @@ select.field{color:var(--ink);background-image:linear-gradient(45deg,transparent
 .stabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding:4px;margin:14px 0 18px;background:var(--card);border:1px solid var(--edge);border-radius:999px}
 .stabs button{height:40px;border:0;border-radius:999px;background:none;color:var(--dim);font:700 15px var(--sans);letter-spacing:-.01em}
 .stabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+#statBody>.ov{padding-top:18px}
 /* over time */
 .tov .tcmp{margin-top:16px}
 .tch{display:flex;align-items:center;gap:10px;margin-bottom:12px}.tch>div{flex:1;min-width:0;text-align:center}.tch b{display:block;font:800 20px/1.15 var(--sans);letter-spacing:-.03em}.tch span{font-size:13px;color:var(--dim)}
@@ -1583,7 +1584,7 @@ function overviewHTML(L){const R=pRange(SP.k,SP.off),P=L.filter(e=>e.wake>=R.s&&
   // past weeks with entries
   const weeks=[];for(let o=0;o<52&&weeks.length<10;o++){const r=pRange("week",o);const W=L.filter(e=>e.wake>=r.s&&e.wake<=r.e);if(W.length){const st=pStats(W);weeks.push([o,r,st])}}
   const past=weeks.length?`<h4 class="ovh">Past weeks</h4><div class="weeks">${weeks.map(([o,r,st])=>{const e=st.emo[0];return `<button class="wk${SP.k==="week"&&SP.off===o?" on":""}" data-wk="${o}"><span class="sw" style="background:${e?e.c:"var(--edge)"}"></span><span class="wt">${esc(o<2?r.label:r.label)}<small>${o<2?esc(r.sub)+" · ":""}${e?esc(e.name):"no emotions"} · ${plural2(st.DRp.length,"dream")}</small></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>`}).join("")}</div>`:"";
-  return head+bento+ins+`<h4 class="ovh">Your nights <span class="hint">last 12 weeks</span></h4>${calHTML(L)}`+past+`<button class="tolab" data-tab="deep">Open the deep stats<span>confidence intervals, comparisons, questionnaire</span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>`}
+  return head+bento+ins+`<h4 class="ovh">Your nights <span class="hint">last 12 weeks</span></h4>${calHTML(L)}`+past+``}
 /* over time: month-by-month or year-by-year progression, and one period side by side with the one before */
 let TP={k:"month",off:0};
 const tLoc=()=>window.NL_LANG==="sk"?"sk-SK":"en-GB";
@@ -1629,7 +1630,7 @@ function timeHTML(L){const k=TP.k,now=tKey(ymd(new Date()),k),first=L.reduce((a,
   return head+cmp+`<h3 class="gh2">Progression</h3><p class="note" style="margin:-4px 0 12px">Tap a chart to read a ${k==="year"?"year":"month"}. Faded points have fewer than ${MINN} nights.</p>`+charts}
 function renderStats(){const L=live();
   if(!L.length){$("statBody").innerHTML=`<div class="empty"><b>No patterns yet.</b>They appear here once entries are logged.</div>`;return}
-  $("statBody").innerHTML=`<div class="stabs" role="tablist">${[["over","Overview"],["time","Over time"],["deep","Deep stats"]].map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${STAB===k}">${l}</button>`).join("")}</div>`+(STAB==="over"?`<div class="ov">${overviewHTML(L)}</div>`:STAB==="time"?`<div class="ov tov">${timeHTML(L)}</div>`:deepHTML(L));if(STAB==="deep")polishDeep();requestAnimationFrame(fitNums)}
+  $("statBody").innerHTML=`<div class="ov">${overviewHTML(L)}</div>`;requestAnimationFrame(fitNums)}
 /* big numbers shrink to fit their tile or card, so 100+ or long Slovak words never get cut off */
 function fitNums(){document.querySelectorAll("#statBody .tile .tnum,#statBody .icard .ibig,#statBody .tile .tname").forEach(el=>{el.style.fontSize="";const box=el.parentElement;if(!box||!box.clientWidth)return;const cs=getComputedStyle(box),room=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);let fs=parseFloat(getComputedStyle(el).fontSize),n=0;
   const num=el.classList.contains("tnum");el.style.whiteSpace=num?"nowrap":"";el.style.display=num?"inline-block":"";if(!num){el.style.wordBreak="normal";el.style.overflowWrap="normal";el.style.hyphens="manual"}el.style.maxWidth="none";
